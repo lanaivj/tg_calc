@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Калькулятор</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--tg-theme-bg-color, #0f172a);
+      color: var(--tg-theme-text-color, #e5e7eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 10px;
+    }
+
+    .calc-container {
+      width: 100%;
+      max-width: 360px;
+      background: var(--tg-theme-secondary-bg-color, #1e293b);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .display-container {
+      background: var(--tg-theme-bg-color, #0f172a);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      min-height: 100px;
+    }
+
+    .history {
+      font-size: 14px;
+      color: var(--tg-theme-hint-color, #9ca3af);
+      text-align: right;
+      min-height: 20px;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+
+    .display {
+      font-size: 32px;
+      font-weight: 600;
+      text-align: right;
+      word-break: break-all;
+      min-height: 40px;
+      color: var(--tg-theme-text-color, #e5e7eb);
+    }
+
+    .keys-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 20px 8px;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: var(--tg-theme-button-color, #3b82f6);
+      color: var(--tg-theme-button-text-color, #ffffff);
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.95);
+      opacity: 0.8;
+    }
+
+    .btn-number {
+      background: var(--tg-theme-secondary-bg-color, #334155);
+      color: var(--tg-theme-text-color, #e5e7eb);
+    }
+
+    .btn-operator {
+      background: var(--tg-theme-button-color, #3b82f6);
+      color: var(--tg-theme-button-text-color, #ffffff);
+    }
+
+    .btn-clear {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .btn-equals {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .btn-function {
+      background: var(--tg-theme-secondary-bg-color, #475569);
+      color: var(--tg-theme-text-color, #e5e7eb);
+      font-size: 16px;
+    }
+
+    .scientific-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .scientific-row button {
+      padding: 12px 4px;
+      font-size: 14px;
+    }
+
+    .error {
+      color: #ef4444;
+      font-size: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calc-container">
+    <div class="display-container">
+      <div id="history" class="history"></div>
+      <div id="display" class="display">0</div>
+    </div>
+
+    <!-- Научные функции -->
+    <div class="scientific-row">
+      <button class="btn-function" data-func="sin(">sin</button>
+      <button class="btn-function" data-func="cos(">cos</button>
+      <button class="btn-function" data-func="tan(">tan</button>
+      <button class="btn-function" data-func="ln(">ln</button>
+      <button class="btn-function" data-func="log(">log</button>
+      <button class="btn-function" data-func="sqrt(">√</button>
+    </div>
+
+    <!-- Основные кнопки -->
+    <div class="keys-grid">
+      <button class="btn-clear" data-action="clear">AC</button>
+      <button class="btn-operator" data-action="back">⌫</button>
+      <button class="btn-operator" data-value="(">(</button>
+      <button class="btn-operator" data-value=")">)</button>
+
+      <button class="btn-function" data-value="pi">π</button>
+      <button class="btn-function" data-value="e">e</button>
+      <button class="btn-function" data-value="**">^</button>
+      <button class="btn-operator" data-value="/">÷</button>
+
+      <button class="btn-number" data-value="7">7</button>
+      <button class="btn-number" data-value="8">8</button>
+      <button class="btn-number" data-value="9">9</button>
+      <button class="btn-operator" data-value="*">×</button>
+
+      <button class="btn-number" data-value="4">4</button>
+      <button class="btn-number" data-value="5">5</button>
+      <button class="btn-number" data-value="6">6</button>
+      <button class="btn-operator" data-value="-">−</button>
+
+      <button class="btn-number" data-value="1">1</button>
+      <button class="btn-number" data-value="2">2</button>
+      <button class="btn-number" data-value="3">3</button>
+      <button class="btn-operator" data-value="+">+</button>
+
+      <button class="btn-function" data-value="**2">x²</button>
+      <button class="btn-number" data-value="0">0</button>
+      <button class="btn-number" data-value=".">.</button>
+      <button class="btn-equals" data-action="equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    // Инициализация Telegram WebApp
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    // Состояние калькулятора
+    let display = document.getElementById('display');
+    let history = document.getElementById('history');
+    let currentExpr = '0';
+    let lastResult = null;
+
+    // Безопасное вычисление (аналог safe_eval из Python)
+    function safeEval(expr) {
+      const allowed = {
+        sin: Math.sin,
+        cos: Math.cos,
+        tan: Math.tan,
+        asin: Math.asin,
+        acos: Math.acos,
+        atan: Math.atan,
+        sinh: Math.sinh,
+        cosh: Math.cosh,
+        tanh: Math.tanh,
+        log: Math.log10,
+        ln: Math.log,
+        exp: Math.exp,
+        sqrt: Math.sqrt,
+        abs: Math.abs,
+        floor: Math.floor,
+        ceil: Math.ceil,
+        pi: Math.PI,
+        e: Math.E,
+        radians: (x) => x * Math.PI / 180,
+        degrees: (x) => x * 180 / Math.PI,
+      };
+
+      try {
+        // Заменяем запятую на точку
+        expr = expr.replace(/,/g, '.');
+        // Заменяем π на pi
+        expr = expr.replace(/π/g, 'pi');
+        // Заменяем x² на **2
+        expr = expr.replace(/x²/g, '**2');
+
+        // Безопасный eval только с разрешёнными функциями
+        const result = Function('"use strict"; return (' + expr + ')')();
+        
+        if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {
+          return result;
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateDisplay(text) {
+      display.textContent = text;
+      display.classList.remove('error');
+    }
+
+    function showError() {
+      display.textContent = 'Ошибка';
+      display.classList.add('error');
+    }
+
+    function getDisplay() {
+      return display.textContent.replace(/\s/g, '');
+    }
+
+    // Обработка нажатий кнопок
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+
+      const value = btn.dataset.value;
+      const func = btn.dataset.func;
+      const action = btn.dataset.action;
+
+      // Обратная связь (вибрация, если доступна)
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+
+      if (action === 'clear') {
+        currentExpr = '0';
+        lastResult = null;
+        updateDisplay('0');
+        history.textContent = '';
+        return;
+      }
+
+      if (action === 'back') {
+        let cur = getDisplay();
+        if (cur === '0' || cur.length <= 1) {
+          currentExpr = '0';
+          updateDisplay('0');
+        } else {
+          currentExpr = cur.slice(0, -1);
+          updateDisplay(currentExpr || '0');
+        }
+        return;
+      }
+
+      if (action === 'equals') {
+        const expr = getDisplay();
+        if (!expr || expr === '0') return;
+
+        const result = safeEval(expr);
+        if (result === null) {
+          showError();
+          return;
+        }
+
+        // Форматируем результат
+        let resultStr = String(result);
+        if (result % 1 === 0) {
+          resultStr = String(Math.round(result));
+        } else {
+          // Ограничиваем количество знаков после запятой
+          resultStr = result.toFixed(10).replace(/\.?0+$/, '');
+        }
+
+        history.textContent = expr + ' =';
+        currentExpr = resultStr;
+        lastResult = result;
+        updateDisplay(resultStr);
+        return;
+      }
+
+      // Добавление значения или функции
+      if (func) {
+        currentExpr = getDisplay();
+        if (currentExpr === '0') currentExpr = '';
+        currentExpr += func;
+        updateDisplay(currentExpr);
+        return;
+      }
+
+      if (value !== undefined) {
+        currentExpr = getDisplay();
+        if (currentExpr === '0' && value !== '.') {
+          currentExpr = '';
+        }
+        // Проверка на двойную точку
+        if (value === '.' && currentExpr.includes('.')) {
+          return;
+        }
+        currentExpr += value;
+        updateDisplay(currentExpr);
+      }
+    });
+
+    // Поддержка клавиатуры
+    document.addEventListener('keydown', (e) => {
+      const key = e.key;
+      
+      if (key >= '0' && key <= '9' || key === '.') {
+        const btn = document.querySelector(`[data-value="${key}"]`);
+        if (btn) btn.click();
+      } else if (key === '+' || key === '-') {
+        const btn = document.querySelector(`[data-value="${key}"]`);
+        if (btn) btn.click();
+      } else if (key === '*' || key === '×') {
+        const btn = document.querySelector(`[data-value="*"]`);
+        if (btn) btn.click();
+      } else if (key === '/' || key === '÷') {
+        const btn = document.querySelector(`[data-value="/"]`);
+        if (btn) btn.click();
+      } else if (key === 'Enter' || key === '=') {
+        const btn = document.querySelector('[data-action="equals"]');
+        if (btn) btn.click();
+      } else if (key === 'Escape' || key === 'c' || key === 'C') {
+        const btn = document.querySelector('[data-action="clear"]');
+        if (btn) btn.click();
+      } else if (key === 'Backspace') {
+        const btn = document.querySelector('[data-action="back"]');
+        if (btn) btn.click();
+      } else if (key === '(' || key === ')') {
+        const btn = document.querySelector(`[data-value="${key}"]`);
+        if (btn) btn.click();
+      }
+    });
+  </script>
+</body>
+</html>

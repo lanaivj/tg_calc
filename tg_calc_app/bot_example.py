@@ -9,7 +9,7 @@ from telegram import Update, KeyboardButton, ReplyKeyboardMarkup, WebAppInfo
 from telegram.ext import Application, CommandHandler, ContextTypes
 
 # Токен бота от @BotFather
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "8414893187:AAEetXuDe8jQa2d_-B_crYPcTL8iCkdCd-A")
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 
 # URL твоего Mini App — ссылка на СТРАНИЦУ, не на репозиторий!
 # Если index.html на GitHub Pages в репо tg_calc, то так:
